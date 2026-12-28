@@ -30,8 +30,8 @@
   <data name="Brightness" xml:space="preserve">
     <value>Brilho</value>
   </data>
-  <data name="BrightnessPercent" xml:space="preserve">
-    <value>Brilho: {0}%</value>
+  <data name="CableKeepsControllerOn" xml:space="preserve">
+    <value>O cabo USB mantém o controle ligado. Desconecte-o primeiro.</value>
   </data>
   <data name="ChargeSoon" xml:space="preserve">
     <value>Carregue o controle em breve</value>
@@ -104,6 +104,9 @@
   </data>
   <data name="OnBattery" xml:space="preserve">
     <value>{0}, na bateria</value>
+  </data>
+  <data name="OnCable" xml:space="preserve">
+    <value>No cabo</value>
   </data>
   <data name="Orange" xml:space="preserve">
     <value>Laranja</value>

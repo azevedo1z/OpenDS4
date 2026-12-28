@@ -6,6 +6,11 @@ namespace OpenDS4.UI.Drawing;
 internal static class Shapes
 {
     private const float IconStroke = 1.8f;
+    private const float SwatchSize = 16;
+    private const float SwatchRadius = 4;
+
+    // Keeps white visible on a light background.
+    private static readonly Color SwatchEdge = Color.FromArgb(96, Color.Gray);
 
     public static void UseHighQuality(this Graphics graphics)
     {
@@ -103,6 +108,27 @@ internal static class Shapes
     {
         graphics.DrawLines(color, 1.2f, new(center.X - 5, center.Y - 5), new(center.X + 5, center.Y + 5));
         graphics.DrawLines(color, 1.2f, new(center.X + 5, center.Y - 5), new(center.X - 5, center.Y + 5));
+    }
+
+    public static void DrawPlus(this Graphics graphics, PointF center, Color color)
+    {
+        graphics.DrawLines(color, 1.6f, new(center.X - 5, center.Y), new(center.X + 5, center.Y));
+        graphics.DrawLines(color, 1.6f, new(center.X, center.Y - 5), new(center.X, center.Y + 5));
+    }
+
+    /// <summary>A small square that shows a color.</summary>
+    public static void DrawSwatch(this Graphics graphics, PointF center, Color color)
+    {
+        var area = Around(center, SwatchSize / 2);
+        graphics.FillRounded(color, area, SwatchRadius);
+        graphics.DrawRounded(SwatchEdge, area, SwatchRadius);
+    }
+
+    /// <summary>A crossed out square, for no color.</summary>
+    public static void DrawEmptySwatch(this Graphics graphics, PointF center, Color color)
+    {
+        graphics.DrawRounded(color, Around(center, SwatchSize / 2), SwatchRadius);
+        graphics.DrawLines(color, 1.4f, new(center.X - 4, center.Y + 4), new(center.X + 4, center.Y - 4));
     }
 
     public static void DrawExternalLink(this Graphics graphics, PointF center, Color color)

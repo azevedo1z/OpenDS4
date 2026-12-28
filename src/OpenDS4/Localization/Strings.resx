@@ -30,8 +30,8 @@
   <data name="Brightness" xml:space="preserve">
     <value>Brightness</value>
   </data>
-  <data name="BrightnessPercent" xml:space="preserve">
-    <value>Brightness: {0}%</value>
+  <data name="CableKeepsControllerOn" xml:space="preserve">
+    <value>The USB cable keeps the controller on. Unplug it first.</value>
   </data>
   <data name="ChargeSoon" xml:space="preserve">
     <value>Charge the controller soon</value>
@@ -104,6 +104,9 @@
   </data>
   <data name="OnBattery" xml:space="preserve">
     <value>{0}, on battery</value>
+  </data>
+  <data name="OnCable" xml:space="preserve">
+    <value>On cable</value>
   </data>
   <data name="Orange" xml:space="preserve">
     <value>Orange</value>
