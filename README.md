@@ -148,14 +148,9 @@ It needs 64-bit Windows 10 or 11, and it is tested on Windows 11. With several c
 
 ## How it works
 
-```mermaid
-flowchart LR
-    W[Windows announces<br>a controller] --> S[Session]
-    S -- color, brightness, blink --> H[HID report]
-    H --> C[DualShock 4]
-    C -- battery and buttons --> S
-    S --> U[Tray icon, window<br>and messages]
-```
+<p align="center">
+  <img src="docs/how-it-works.svg" alt="Windows announces a controller to the session. The session sends the color, brightness and blink to the DualShock 4 in a HID report, reads its battery and buttons, and updates the tray icon, the window and the messages." width="820"/>
+</p>
 
 ```
 src/

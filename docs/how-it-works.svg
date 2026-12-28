@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="16" text-anchor="middle">
+  <title>How OpenDS4 works</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#9aa4ad"/>
+    </marker>
+  </defs>
+  <rect width="960" height="270" rx="14" fill="#202428"/>
+  <g fill="#2d3338" stroke="#4a535b" stroke-width="1.5">
+    <rect x="30" y="40" width="190" height="64" rx="10"/>
+    <rect x="290" y="40" width="140" height="64" rx="10" stroke="#00ffee"/>
+    <rect x="630" y="40" width="120" height="64" rx="10"/>
+    <rect x="800" y="40" width="130" height="64" rx="10"/>
+    <rect x="230" y="176" width="190" height="64" rx="10"/>
+  </g>
+  <g fill="none" stroke="#9aa4ad" stroke-width="1.8" marker-end="url(#arrow)">
+    <path d="M220 72H288"/>
+    <path d="M430 72H628"/>
+    <path d="M750 72H798"/>
+    <path d="M865 104V130Q865 140 855 140H410Q400 140 400 130V106"/>
+    <path d="M325 104V174"/>
+  </g>
+  <g fill="#f2f4f5">
+    <text x="125" y="67">Windows announces</text>
+    <text x="125" y="88">a controller</text>
+    <text x="360" y="78" font-weight="600">Session</text>
+    <text x="690" y="78">HID report</text>
+    <text x="865" y="78">DualShock 4</text>
+    <text x="325" y="203">Tray icon, window</text>
+    <text x="325" y="224">and messages</text>
+  </g>
+  <g fill="#b4bdc5" font-size="14">
+    <text x="527" y="61">color, brightness, blink</text>
+    <text x="632" y="162">battery and buttons</text>
+  </g>
+</svg>
