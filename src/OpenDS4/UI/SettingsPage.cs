@@ -16,6 +16,7 @@ internal sealed class SettingsPage : WindowPage
     private const int ControllerCardTop = 212;
     private const int LinkTop = 370;
     private static readonly Size RowSize = new(DesignWidth - (RowMargin * 2), 46);
+    private static readonly ThemePreference[] Themes = Enum.GetValues<ThemePreference>();
     private static readonly string Version = typeof(SettingsPage).Assembly.GetName().Version!.ToString(fieldCount: 3);
 
     private readonly AppSession _session;
@@ -31,8 +32,7 @@ internal sealed class SettingsPage : WindowPage
     {
         _session = session;
         _startup = startup;
-        string[] themes = [Strings.ThemeSystem, Strings.ThemeLight, Strings.ThemeDark];
-        _theme = new(Strings.Theme, CardPosition.First, RowArea(AppCardTop, 0), themes, ChooseTheme);
+        _theme = new(Strings.Theme, CardPosition.First, RowArea(AppCardTop, 0), [.. Themes.Select(NameOf)], index => ChooseTheme(Themes[index]));
         _startWithWindows = new(Strings.StartWithWindows, CardPosition.Last, ToggleStartup) { DesignBounds = RowArea(AppCardTop, 1) };
         _lowBattery = new(Strings.LowBatteryWarning, CardPosition.First, ToggleLowBattery) { DesignBounds = RowArea(ControllerCardTop, 0) };
         _connections = new(Strings.ConnectionMessages, CardPosition.Middle, ToggleConnections) { DesignBounds = RowArea(ControllerCardTop, 1) };
@@ -48,7 +48,7 @@ internal sealed class SettingsPage : WindowPage
     public override void ShowState()
     {
         var settings = _session.Settings;
-        _theme.Choose((int)settings.Theme);
+        _theme.Choose(Array.IndexOf(Themes, settings.Theme));
         _startWithWindows.IsChecked = _startup.IsEnabled;
         _lowBattery.IsChecked = settings.WarnsLowBattery;
         _connections.IsChecked = settings.AnnouncesConnections;
@@ -64,9 +64,16 @@ internal sealed class SettingsPage : WindowPage
         graphics.DrawText($"OpenDS4 {Version}", 32, LinkTop + 50, new(11.5f, Palette.MutedText));
     }
 
+    private static string NameOf(ThemePreference theme) => theme switch
+    {
+        ThemePreference.Light => Strings.ThemeLight,
+        ThemePreference.Dark => Strings.ThemeDark,
+        _ => Strings.ThemeSystem
+    };
+
     private static Rectangle RowArea(int cardTop, int index) => new(new(RowMargin, cardTop + (index * RowSize.Height)), RowSize);
 
-    private void ChooseTheme(int index) => _session.ChangeSettings(settings => settings with { Theme = (ThemePreference)index });
+    private void ChooseTheme(ThemePreference theme) => _session.ChangeSettings(settings => settings with { Theme = theme });
 
     private void ToggleLowBattery() => _session.ChangeSettings(settings => settings with { WarnsLowBattery = !settings.WarnsLowBattery });
 

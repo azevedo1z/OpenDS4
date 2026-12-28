@@ -77,6 +77,20 @@ public class MainWindowTests
         Assert.Equal("Color", test.FocusedControl);
     });
 
+    [Theory]
+    [InlineData("System", ThemePreference.System)]
+    [InlineData("Light", ThemePreference.Light)]
+    [InlineData("Dark", ThemePreference.Dark)]
+    public void Chooses_the_theme_that_the_button_names(string name, ThemePreference expected) => WindowTest.Run(test =>
+    {
+        ((DrawnButton)test.Find("Settings")!).Activate();
+
+        ((DrawnButton)test.Find(name)!).Activate();
+
+        Assert.Equal(expected, test.Session.Settings.Theme);
+        Assert.True(((SegmentButton)test.Find(name)!).IsChecked);
+    });
+
     [Fact]
     public void Changes_every_setting_without_the_mouse() => WindowTest.Run(test =>
     {
