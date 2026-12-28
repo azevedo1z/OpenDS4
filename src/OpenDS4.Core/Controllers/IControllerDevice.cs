@@ -9,6 +9,9 @@ public interface IControllerDevice
 
     ConnectionType Connection { get; }
 
+    /// <summary>The Bluetooth address, which is the same on the cable. Returns null when the controller did not give it.</summary>
+    Task<ulong?> ReadAddressAsync();
+
     /// <summary>Returns false when the controller is gone or another app has exclusive access to it.</summary>
     Task<bool> SendLightAsync(LightCommand command);
 

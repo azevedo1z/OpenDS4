@@ -5,7 +5,8 @@ using OpenDS4.Core.Settings;
 namespace OpenDS4.Core.Session;
 
 /// <summary>
-/// What the app is doing: the settings, the controller in use and its light. The first controller to connect is used until it leaves.
+/// What the app is doing: the settings, the controller in use and its light. The first controller to connect is used until it leaves,
+/// through its cable while it has one.
 /// Not thread safe: call every member from the same synchronization context.
 /// </summary>
 public sealed class AppSession(SettingsStore store, TimeProvider time) : IDisposable
@@ -42,6 +43,8 @@ public sealed class AppSession(SettingsStore store, TimeProvider time) : IDispos
         _devices.Add(device);
         if (Device == device)
             await UseAsync(device);
+        else if (device.Connection == ConnectionType.Usb)
+            await PreferCableAsync(device);
     }
 
     public async Task RemoveAsync(string deviceId)
@@ -107,6 +110,26 @@ public sealed class AppSession(SettingsStore store, TimeProvider time) : IDispos
     }
 
     private static bool IsSame(IControllerDevice device, string id) => string.Equals(device.Id, id, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A controller that gets a cable stays connected over Bluetooth too, and turns its light off.
+    /// The cable takes its place, and Bluetooth stays next in line for when the cable is unplugged.
+    /// </summary>
+    private async Task PreferCableAsync(IControllerDevice cable)
+    {
+        if (Device is not { Connection: ConnectionType.Bluetooth } wireless
+            || await cable.ReadAddressAsync() is not { } address
+            || await wireless.ReadAddressAsync() != address)
+            return;
+
+        // Either of them may have left during the reading.
+        if (Device != wireless || !_devices.Remove(cable))
+            return;
+
+        _devices.Insert(0, cable);
+        EndWarning();
+        await UseAsync(cable);
+    }
 
     private async Task UseAsync(IControllerDevice device)
     {

@@ -36,6 +36,14 @@ internal sealed class HidDevice : IDisposable
     /// <summary>How many reports Windows keeps until the app reads them.</summary>
     public void KeepReports(int count) => Hid.SetNumInputBuffers(_handle, count);
 
+    /// <summary>Returns null when the device does not have this report.</summary>
+    public byte[]? ReadFeatureReport(byte id)
+    {
+        var report = new byte[Math.Max(1, (int)_capabilities.FeatureReportLength)];
+        report[0] = id;
+        return Hid.GetFeature(_handle, report, report.Length) ? report : null;
+    }
+
     public string? ReadSerialNumber()
     {
         Span<char> buffer = stackalloc char[LongestSerialNumber];

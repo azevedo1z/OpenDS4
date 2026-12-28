@@ -13,6 +13,8 @@ internal sealed class HidController(string path) : IControllerDevice
 
     public ConnectionType Connection { get; } = DualShock4Path.ConnectionOf(path);
 
+    public Task<ulong?> ReadAddressAsync() => Task.Run(ReadAddress);
+
     public Task<bool> SendLightAsync(LightCommand command) => Task.Run(async () =>
     {
         using var device = HidDevice.TryOpen(path);
@@ -34,9 +36,7 @@ internal sealed class HidController(string path) : IControllerDevice
 
     public Task TurnOffAsync() => Task.Run(() =>
     {
-        // Over Bluetooth, the serial number of the controller is its Bluetooth address.
-        using var device = HidDevice.TryOpen(path);
-        if (ulong.TryParse(device?.ReadSerialNumber(), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ulong address))
+        if (ReadAddress() is { } address)
             BluetoothRadio.Disconnect(address);
     });
 
@@ -55,6 +55,18 @@ internal sealed class HidController(string path) : IControllerDevice
         {
             return false;
         }
+    }
+
+    private ulong? ReadAddress()
+    {
+        using var device = HidDevice.TryOpen(path);
+        if (Connection == ConnectionType.Usb)
+            return PairingReport.ReadAddress(device?.ReadFeatureReport(PairingReport.Id));
+
+        // Over Bluetooth, the serial number of the controller is its Bluetooth address.
+        return ulong.TryParse(device?.ReadSerialNumber(), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ulong address)
+            ? address
+            : null;
     }
 
     private async Task<BatteryStatus?> TryReadBatteryAsync(HidDevice device)

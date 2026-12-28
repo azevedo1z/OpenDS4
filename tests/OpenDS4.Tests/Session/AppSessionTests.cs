@@ -59,6 +59,59 @@ public sealed class AppSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Moves_to_the_cable_when_the_controller_in_use_gets_one()
+    {
+        await ConnectAsync(new FakeController("wireless") { Address = 1 });
+
+        var cable = await ConnectAsync(new FakeController("cable", ConnectionType.Usb) { Address = 1 });
+
+        Assert.Equal(ConnectionType.Usb, _session.Controller?.Connection);
+        Assert.Equal([Cyan, Cyan], cable.SentLights);
+        Assert.Equal(new(NoticeKind.Connected, ConnectionType.Usb, cable.Battery), _notices[^1]);
+    }
+
+    [Fact]
+    public async Task Moves_back_to_bluetooth_when_the_cable_is_unplugged()
+    {
+        var wireless = await ConnectAsync(new FakeController("wireless") { Address = 1 });
+        await ConnectAsync(new FakeController("cable", ConnectionType.Usb) { Address = 1 });
+        wireless.SentLights.Clear();
+
+        await AdvancePastConnectionAsync(_session.RemoveAsync("cable"));
+
+        Assert.Equal(ConnectionType.Bluetooth, _session.Controller?.Connection);
+        Assert.Equal([Cyan, Cyan], wireless.SentLights);
+        Assert.DoesNotContain(_notices, notice => notice.Kind == NoticeKind.Disconnected);
+    }
+
+    [Theory]
+    [InlineData(2ul)]
+    [InlineData(null)]
+    public async Task Ignores_the_cable_of_another_controller(ulong? address)
+    {
+        await ConnectAsync(new FakeController("wireless") { Address = 1 });
+
+        var cable = await ConnectAsync(new FakeController("cable", ConnectionType.Usb) { Address = address });
+
+        Assert.Equal(ConnectionType.Bluetooth, _session.Controller?.Connection);
+        Assert.Empty(cable.SentLights);
+    }
+
+    [Fact]
+    public async Task Stops_the_low_battery_warning_when_the_cable_arrives()
+    {
+        var wireless = await ConnectAsync(new FakeController("wireless") { Address = 1, Battery = new(12, ChargeState.OnBattery) });
+        Assert.Equal(LightCommand.LowBattery, wireless.SentLights[^1]);
+        int sent = wireless.SentLights.Count;
+
+        var cable = await ConnectAsync(new FakeController("cable", ConnectionType.Usb) { Address = 1, Battery = new(15, ChargeState.Charging) });
+        _time.Advance(AppSession.WarningDuration);
+
+        Assert.Equal([Cyan, Cyan], cable.SentLights);
+        Assert.Equal(sent, wireless.SentLights.Count);
+    }
+
+    [Fact]
     public async Task Announces_a_lost_controller()
     {
         await ConnectAsync(new FakeController());

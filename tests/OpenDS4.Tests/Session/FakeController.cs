@@ -9,6 +9,8 @@ internal sealed class FakeController(string id = "first", ConnectionType connect
 
     public ConnectionType Connection => connection;
 
+    public ulong? Address { get; init; }
+
     public BatteryStatus? Battery { get; set; } = new(85, ChargeState.OnBattery);
 
     public bool AcceptsCommands { get; set; } = true;
@@ -19,6 +21,8 @@ internal sealed class FakeController(string id = "first", ConnectionType connect
 
     /// <summary>When set, a command takes until this task ends.</summary>
     public Task SendingTime { get; set; } = Task.CompletedTask;
+
+    public Task<ulong?> ReadAddressAsync() => Task.FromResult(Address);
 
     public async Task<bool> SendLightAsync(LightCommand command)
     {

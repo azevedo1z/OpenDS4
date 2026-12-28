@@ -13,6 +13,9 @@ internal static partial class Hid
 
         [FieldOffset(6)]
         public ushort OutputReportLength;
+
+        [FieldOffset(8)]
+        public ushort FeatureReportLength;
     }
 
     [LibraryImport("hid.dll", EntryPoint = "HidD_GetHidGuid")]
@@ -21,6 +24,10 @@ internal static partial class Hid
     [LibraryImport("hid.dll", EntryPoint = "HidD_SetOutputReport", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.U1)]
     public static partial bool SetOutputReport(SafeFileHandle device, ReadOnlySpan<byte> report, int length);
+
+    [LibraryImport("hid.dll", EntryPoint = "HidD_GetFeature", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool GetFeature(SafeFileHandle device, Span<byte> report, int length);
 
     [LibraryImport("hid.dll", EntryPoint = "HidD_SetNumInputBuffers", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.U1)]
