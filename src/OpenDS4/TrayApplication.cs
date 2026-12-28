@@ -23,7 +23,6 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly System.Windows.Forms.Timer _batteryTimer = new() { Interval = (int)BatteryCheckInterval.TotalMilliseconds };
     private Palette _palette;
     private MainWindow? _window;
-    private WindowPin? _windowPin;
     private NoticePopup? _popup;
 
     public TrayApplication(SettingsStore store, SynchronizationContext context)
@@ -87,15 +86,12 @@ internal sealed class TrayApplication : ApplicationContext
     private MainWindow CreateWindow()
     {
         _window = new(_session, _startup, _palette);
-        _windowPin = new(_window);
         _window.FormClosed += (_, _) => ForgetWindow();
         return _window;
     }
 
     private void ForgetWindow()
     {
-        _windowPin?.Dispose();
-        _windowPin = null;
         _window = null;
         ListenToButtons();
     }
@@ -167,8 +163,8 @@ internal sealed class TrayApplication : ApplicationContext
     {
         if (action == NavigationAction.OpenApp)
             OpenFromController();
-        else if (_windowPin is { IsWindowInFront: true })
-            _window?.Navigate(action);
+        else if (_window is { } window && Form.ActiveForm == window)
+            window.Navigate(action);
     }
 
     private void OpenFromController()
@@ -176,7 +172,7 @@ internal sealed class TrayApplication : ApplicationContext
         if (!_session.Settings.HomeButtonOpensApp || Desktop.HasFullScreenApp)
             return;
 
+        Desktop.ClaimLastInput();
         OpenWindow();
-        _windowPin?.BringToFront();
     }
 }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using OpenDS4.Native;
 
 namespace OpenDS4.Platform;
@@ -6,11 +7,16 @@ namespace OpenDS4.Platform;
 /// <summary>What the app asks from the Windows desktop.</summary>
 internal static class Desktop
 {
-    public static nint WindowInFront => Shell.GetForegroundWindow();
-
     public static bool HasFullScreenApp =>
         Shell.QueryUserNotificationState(out int state) == 0
         && state is Shell.FullScreenApp or Shell.FullScreenGame or Shell.PresentationMode;
+
+    /// <summary>
+    /// Lets the app take the focus after a controller button, which Windows does not count as input to the app.
+    /// Windows gives the focus only to the app that had the last input, so this sends a mouse move of zero pixels, as PowerToys does.
+    /// Without the focus, the app in front would answer to the controller too.
+    /// </summary>
+    public static void ClaimLastInput() => _ = Shell.SendInput(1, default, Unsafe.SizeOf<Shell.MouseInput>());
 
     public static void OpenInBrowser(string address) => Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
 

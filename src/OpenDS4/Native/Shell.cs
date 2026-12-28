@@ -14,8 +14,12 @@ internal static partial class Shell
     public const int FullScreenGame = 3;
     public const int PresentationMode = 4;
 
+    /// <summary>The INPUT structure of 64-bit Windows. With every byte at zero, it is a mouse event that moves nothing.</summary>
+    [StructLayout(LayoutKind.Sequential, Size = 40)]
+    public readonly struct MouseInput;
+
     [LibraryImport("user32.dll")]
-    public static partial nint GetForegroundWindow();
+    public static partial uint SendInput(int count, in MouseInput input, int size);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
