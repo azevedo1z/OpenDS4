@@ -140,7 +140,7 @@ Yes. The app is not signed with a paid certificate, so SmartScreen may warn abou
 
 | Controller | Bluetooth | USB |
 | --- | --- | --- |
-| DualShock 4, first version (CUH-ZCT1) | Tested | Supported, not tested yet |
+| DualShock 4, first version (CUH-ZCT1) | Tested | Tested |
 | DualShock 4, second version (CUH-ZCT2) | Supported, not tested yet | Supported, not tested yet |
 | DualSense (PS5) | Not supported | Not supported |
 
@@ -175,7 +175,7 @@ tests/OpenDS4.Tests/     # Unit tests and tests of the real window
 ```
 
 - **Battery**: one report every 5 minutes, and when the window or the menu opens.
-- **Light**: the controller has no brightness setting, so OpenDS4 sends a darker color. It also blinks by itself, after a single command.
+- **Light**: the controller has no brightness setting, so OpenDS4 sends a darker color. White goes with less red, because equal parts look salmon on the light. The controller blinks by itself, after a single command.
 - **Turn off**: Windows is asked to end the Bluetooth connection, which turns the controller off.
 
 Settings are stored in `%LOCALAPPDATA%\OpenDS4\settings.json`.
