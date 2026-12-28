@@ -7,6 +7,25 @@ namespace OpenDS4.Tests.UI;
 public partial class MainWindowScaleTests
 {
     private const int DpiChangedMessage = 0x02E0;
+    private const int GetDpiScaledSizeMessage = 0x02E4;
+
+    [Fact]
+    public void Opens_with_no_space_left_over() => WindowTest.Run(test =>
+        Assert.Equal(test.Window.ClientSize.Height, test.Window.Controls.Cast<Control>().Where(control => control.Visible).Max(control => control.Bottom)));
+
+    /// <summary>Windows needs the new size before the move. Otherwise the window can jump between the monitors.</summary>
+    [Theory]
+    [InlineData(96)]
+    [InlineData(144)]
+    public void Tells_windows_its_size_on_the_other_monitor(int dpi) => WindowTest.Run(test =>
+    {
+        int[] size = [0, 0];
+
+        Assert.NotEqual(0, SendMessage(test.Window.Handle, GetDpiScaledSizeMessage, dpi, size));
+
+        float scale = dpi / 96f;
+        Assert.Equal([(int)(440 * scale), (int)(414 * scale)], size);
+    });
 
     [Theory]
     [InlineData(96)]
@@ -54,5 +73,5 @@ public partial class MainWindowScaleTests
     }
 
     [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
-    private static partial nint SendMessage(nint window, int message, nint wParam, [In] int[] lParam);
+    private static partial nint SendMessage(nint window, int message, nint wParam, [In, Out] int[] lParam);
 }

@@ -12,6 +12,7 @@ internal sealed class MainWindow : Form, IThemedWindow
 {
     private const int TitleBarHeight = 40;
     private const int MinimizeBoxStyle = 0x00020000;
+    private const int PopupStyle = unchecked((int)0x80000000);
     private static readonly Size TitleButtonSize = new(40, 32);
 
     // Shared by every window and never disposed: Windows can ask for it until the last moment of a closing window.
@@ -69,9 +70,10 @@ internal sealed class MainWindow : Form, IThemedWindow
     {
         get
         {
-            // Without this style, a window with no border cannot be minimized from the taskbar.
+            // The first style lets the taskbar minimize a window with no border. Without the second,
+            // Windows creates it with a title bar, whose height stays in the window after the bar is gone.
             var parameters = base.CreateParams;
-            parameters.Style |= MinimizeBoxStyle;
+            parameters.Style |= MinimizeBoxStyle | PopupStyle;
             return parameters;
         }
     }
@@ -125,6 +127,16 @@ internal sealed class MainWindow : Form, IThemedWindow
     {
         base.OnShown(e);
         FocusFirstControl();
+    }
+
+    /// <summary>
+    /// Tells Windows the size for a monitor with another scale before it moves the window there. Without it, the window
+    /// changes size after the move, can end up mostly on the previous monitor, and jumps between the two scales.
+    /// </summary>
+    protected override bool OnGetDpiScaledSize(int deviceDpiOld, int deviceDpiNew, ref Size desiredSize)
+    {
+        desiredSize = SizeAt(ScaleOf(deviceDpiNew));
+        return true;
     }
 
     protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -181,6 +193,8 @@ internal sealed class MainWindow : Form, IThemedWindow
         .Where(control => control is { Visible: true, Enabled: true })
         .SelectMany(control => control is FocusableControl focusable ? [focusable] : UsableControls(control));
 
+    private static float ScaleOf(int dpi) => dpi / DrawnControl.DesignDpi;
+
     private static Rectangle ScreenArea(Control control) => control.RectangleToScreen(control.ClientRectangle);
 
     private WindowPage PlaceUnderTitleBar(WindowPage page)
@@ -219,12 +233,15 @@ internal sealed class MainWindow : Form, IThemedWindow
 
     private void ApplyLayout()
     {
-        float scale = DeviceDpi / DrawnControl.DesignDpi;
+        float scale = ScaleOf(DeviceDpi);
         _titleBar.ApplyScale(scale);
         _page.ApplyScale(scale);
-        ClientSize = new(_page.Width, _page.Bottom);
+        ClientSize = SizeAt(scale);
         Invalidate(invalidateChildren: true);
     }
+
+    private Size SizeAt(float scale) =>
+        Size.Round(new SizeF(WindowPage.DesignWidth * scale, (TitleBarHeight + _page.DesignBounds.Height) * scale));
 
     private void ShowFocus()
     {

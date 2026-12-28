@@ -17,6 +17,9 @@ internal sealed class WindowTest
     /// <summary>The app draws from one thread, so its window tests never run at the same time.</summary>
     public const string Collection = "Windows";
 
+    // Not visible, and still nearest to the primary monitor, so the window opens at one scale and keeps it.
+    private static readonly Point AbovePrimaryMonitor = new(100, -30000);
+
     private WindowTest(AppSession session, FakeController controller, MainWindow window)
     {
         Session = session;
@@ -64,7 +67,7 @@ internal sealed class WindowTest
         using var window = new MainWindow(session, new WindowsStartup("OpenDS4.exe", $@"Software\OpenDS4.Tests\{Guid.NewGuid()}"), Palette.Dark)
         {
             StartPosition = FormStartPosition.Manual,
-            Location = new(-30000, -30000),
+            Location = AbovePrimaryMonitor,
             ShowInTaskbar = false
         };
         window.Show();
