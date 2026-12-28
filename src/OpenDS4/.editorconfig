@@ -1,0 +1,3 @@
+[*.cs]
+# The windows are drawn in code, so no designer stores their properties.
+dotnet_diagnostic.WFO1000.severity = none

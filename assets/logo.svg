@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="OpenDS4"><title>OpenDS4</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C343D"/><stop offset="1" stop-color="#14181C"/></linearGradient>
+<filter id="g" x="-60%" y="-250%" width="220%" height="600%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="256" height="256" rx="56" fill="url(#bg)"/>
+<rect x="80" y="62" width="96" height="17" rx="8.5" fill="#00FFEE" opacity=".7" filter="url(#g)"/>
+<rect x="80" y="62" width="96" height="17" rx="8.5" fill="#00FFEE"/>
+<path transform="translate(128 143) scale(.485)" d="M-95-78C-125-92-165-88-180-62C-205-15-225 70-208 112C-196 138-160 134-142 104C-128 80-118 58-98 50L98 50C118 58 128 80 142 104C160 134 196 138 208 112C225 70 205-15 180-62C165-88 125-92 95-78Z" fill="#fff"/>
+</svg>
