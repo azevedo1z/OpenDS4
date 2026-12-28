@@ -8,19 +8,22 @@ internal sealed class WindowsStartup(string executablePath, string keyPath = Win
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "OpenDS4";
 
+    private readonly string _command = $"\"{executablePath}\" {Program.TrayArgument}";
+
+    /// <summary>False when Windows starts another copy of the app. Turning it on replaces that copy.</summary>
     public bool IsEnabled
     {
         get
         {
             using var key = Registry.CurrentUser.OpenSubKey(keyPath);
-            return key?.GetValue(ValueName) is string;
+            return string.Equals(key?.GetValue(ValueName) as string, _command, StringComparison.OrdinalIgnoreCase);
         }
 
         set
         {
             using var key = Registry.CurrentUser.CreateSubKey(keyPath);
             if (value)
-                key.SetValue(ValueName, $"\"{executablePath}\" {Program.TrayArgument}");
+                key.SetValue(ValueName, _command);
             else
                 key.DeleteValue(ValueName, throwOnMissingValue: false);
         }

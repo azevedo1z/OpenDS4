@@ -26,6 +26,19 @@ public sealed class WindowsStartupTests : IDisposable
     }
 
     [Fact]
+    public void Is_off_while_windows_starts_another_copy()
+    {
+        var anotherCopy = new WindowsStartup(@"C:\Downloads\OpenDS4.exe", _keyPath) { IsEnabled = true };
+
+        Assert.False(_startup.IsEnabled);
+
+        _startup.IsEnabled = true;
+
+        Assert.True(_startup.IsEnabled);
+        Assert.False(anotherCopy.IsEnabled);
+    }
+
+    [Fact]
     public void Can_be_turned_off_again()
     {
         _startup.IsEnabled = true;
