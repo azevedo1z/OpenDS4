@@ -132,7 +132,7 @@ Yes. The app is not signed with a paid certificate, so SmartScreen may warn abou
 
 | Controller | Bluetooth | USB |
 | --- | --- | --- |
-| DualShock 4, first version (CUH-ZCT1) | Supported, in testing | Supported, not tested yet |
+| DualShock 4, first version (CUH-ZCT1) | Tested | Supported, not tested yet |
 | DualShock 4, second version (CUH-ZCT2) | Supported, not tested yet | Supported, not tested yet |
 | DualSense (PS5) | Not supported | Not supported |
 
