@@ -26,6 +26,21 @@ public class LightReportTests
         Assert.Equal([0x05, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xEE, 0, 0], report[..11]);
     }
 
+    [Theory]
+    [InlineData("#FFFFFF", "9BFFFF")]
+    [InlineData("#808080", "4E8080")]
+    [InlineData("#FF0000", "FF0000")]
+    [InlineData("#FF5000", "FF5000")]
+    [InlineData("#000000", "000000")]
+    public void Sends_less_red_only_in_white(string chosen, string sent)
+    {
+        Assert.True(LightColor.TryParse(chosen, out var color));
+
+        var report = LightReport.Build(ConnectionType.Usb, LightCommand.Steady(color));
+
+        Assert.Equal(sent, Convert.ToHexString(report[6..9]));
+    }
+
     [Fact]
     public void Calculates_the_checksum_that_a_real_controller_accepted()
     {

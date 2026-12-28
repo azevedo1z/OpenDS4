@@ -23,6 +23,10 @@ public static class LightReport
     private const byte SetColorAndBlink = 0x06;
     private const int ColorOffset = 5;
 
+    // White needs less red than green and blue: at the same level, the light looks salmon.
+    // This value was chosen by eye on a real controller.
+    private const int RedInWhite = 155;
+
     public static byte[] Build(ConnectionType connection, LightCommand command) =>
         connection == ConnectionType.Bluetooth ? ForBluetooth(command) : ForUsb(command);
 
@@ -50,10 +54,17 @@ public static class LightReport
     {
         payload[0] = SetColorAndBlink;
         var light = payload[ColorOffset..];
-        light[0] = command.Color.Red;
+        light[0] = BalanceRed(command.Color);
         light[1] = command.Color.Green;
         light[2] = command.Color.Blue;
         light[3] = command.Blink.On;
         light[4] = command.Blink.Off;
+    }
+
+    /// <summary>Takes red only from the white part of a color, so strong colors do not change.</summary>
+    private static byte BalanceRed(LightColor color)
+    {
+        int white = Math.Min(color.Red, Math.Min(color.Green, color.Blue));
+        return (byte)(color.Red - (white * (byte.MaxValue - RedInWhite) / byte.MaxValue));
     }
 }
