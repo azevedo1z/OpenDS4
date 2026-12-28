@@ -78,7 +78,7 @@ Measured on a laptop with a Core i5-13420H and Windows 11:
 
 | | |
 | --- | --- |
-| App size | 357 KB |
+| App size | 362 KB |
 | Memory in the tray | 11 to 14 MB, and about 21 MB after using the window (54 MB at the start for the self-contained file) |
 | CPU with no controller connected | None measurable |
 | CPU in 8 hours, listening to the PS button | About 18 seconds |
@@ -132,6 +132,10 @@ OpenDS4 moves to the cable and sends your color again, because the controller tu
 
 Over Bluetooth, a DualShock 4 sends its battery level only in its full report mode. Older games that use only DirectInput may not understand that mode. Exit OpenDS4 and turn the controller off and on again, or use the cable.
 
+### Something does not work. Where do I look?
+
+When OpenDS4 cannot talk to the controller, it writes the reason to `%LOCALAPPDATA%\OpenDS4\errors.log`. Turning the controller off or unplugging it can leave a line there too. The file stays on your PC and is safe to attach to an [issue](https://github.com/azevedo1z/OpenDS4/issues): it has no address or name of your controller.
+
 ### Windows warns me about the download. Is that expected?
 
 Yes. The app is not signed with a paid certificate, so SmartScreen may warn about a new version. The source is here, and you can [build it yourself](#building).
@@ -154,8 +158,9 @@ It needs 64-bit Windows 10 or 11, and it is tested on Windows 11. With several c
 
 ```
 src/
-├── OpenDS4.Core/        # No Windows code: reports, battery, light, warnings, navigation, settings
+├── OpenDS4.Core/        # No Windows code: reports, battery, light, warnings, navigation, settings, error log
 │   ├── Controllers/     # DualShock 4 input and output reports
+│   ├── Diagnostics/     # The error log
 │   ├── Lighting/        # Colors, brightness and blinking
 │   ├── Navigation/      # From buttons to moves in the window
 │   ├── Session/         # What the app does with the controller in use
@@ -169,6 +174,7 @@ src/
 tests/OpenDS4.Tests/     # Unit tests and tests of the real window
 ```
 
+- **Protocol**: every byte that OpenDS4 reads or sends, with its source, is in [docs/protocol.md](docs/protocol.md).
 - **Battery**: one report every 5 minutes, and when the window or the menu opens.
 - **Light**: the controller has no brightness setting, so OpenDS4 sends a darker color. White goes with less red, because equal parts look salmon on the light. The controller blinks by itself, after a single command.
 - **Turn off**: Windows is asked to end the Bluetooth connection, which turns the controller off.

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using OpenDS4.Core.Controllers;
+using OpenDS4.Core.Diagnostics;
 using OpenDS4.Core.Navigation;
 
 namespace OpenDS4.Devices;
@@ -9,7 +10,7 @@ namespace OpenDS4.Devices;
 /// and the listener wakes up only a few times per second to read them together. It has its own thread, because the
 /// asynchronous version of the same loop used about eight times more CPU.
 /// </summary>
-internal sealed class InputListener(SynchronizationContext context) : IDisposable
+internal sealed class InputListener(SynchronizationContext context, ErrorLog log) : IDisposable
 {
     private const int ReportsPerRead = 128;
     private static readonly TimeSpan IdleInterval = TimeSpan.FromMilliseconds(100);
@@ -59,13 +60,13 @@ internal sealed class InputListener(SynchronizationContext context) : IDisposabl
     {
         try
         {
-            using var device = HidDevice.TryOpenForWaiting(controller.Id);
-            if (device is not null)
-                ReadActions(device, controller.Connection, cancellation);
+            using var device = HidDevice.OpenForWaiting(controller.Id);
+            ReadActions(device, controller.Connection, cancellation);
         }
         catch (Exception error) when (HidDevice.IsGone(error))
         {
-            // The controller left, which ends this loop.
+            // Usually the controller left, which ends this loop.
+            log.WriteFailure(controller.Connection, "read the buttons", error);
         }
 
         // Lets the next call to Listen try again.

@@ -1,3 +1,4 @@
+using OpenDS4.Core.Diagnostics;
 using OpenDS4.Core.Settings;
 using OpenDS4.Platform;
 
@@ -8,8 +9,8 @@ internal static class Program
     /// <summary>Starts the app without its window, which is what Windows does at sign-in.</summary>
     public const string TrayArgument = "--tray";
 
-    private static string SettingsPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenDS4", "settings.json");
+    private static readonly string DataFolder =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenDS4");
 
     [STAThread]
     private static void Main(string[] arguments)
@@ -24,7 +25,9 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         using var context = new WindowsFormsSynchronizationContext();
         SynchronizationContext.SetSynchronizationContext(context);
-        using var application = new TrayApplication(new SettingsStore(SettingsPath), context);
+        var store = new SettingsStore(Path.Combine(DataFolder, "settings.json"));
+        var log = new ErrorLog(Path.Combine(DataFolder, "errors.log"), TimeProvider.System);
+        using var application = new TrayApplication(store, log, context);
         instance.WhenAskedToOpen(context, application.OpenWindow);
         if (!arguments.Contains(TrayArgument))
             application.OpenWindow();

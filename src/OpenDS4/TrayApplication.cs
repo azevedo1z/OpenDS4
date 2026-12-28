@@ -1,3 +1,4 @@
+using OpenDS4.Core.Diagnostics;
 using OpenDS4.Core.Navigation;
 using OpenDS4.Core.Session;
 using OpenDS4.Core.Settings;
@@ -25,7 +26,7 @@ internal sealed class TrayApplication : ApplicationContext
     private MainWindow? _window;
     private NoticePopup? _popup;
 
-    public TrayApplication(SettingsStore store, SynchronizationContext context)
+    public TrayApplication(SettingsStore store, ErrorLog log, SynchronizationContext context)
     {
         _session = new(store, TimeProvider.System);
         _menu = new(_session);
@@ -33,7 +34,7 @@ internal sealed class TrayApplication : ApplicationContext
         _palette = ChoosePalette();
         _menu.ApplyTheme(_palette);
         _watcher = new(context);
-        _listener = new(context);
+        _listener = new(context, log);
 
         _session.Changed += ShowState;
         _session.NoticeRaised += ShowNotice;
@@ -46,7 +47,7 @@ internal sealed class TrayApplication : ApplicationContext
         _menu.WindowRequested += OpenWindow;
         _menu.ColorsRequested += OpenColors;
         _menu.ExitRequested += ExitThread;
-        _watcher.Arrived += path => _session.AddAsync(new HidController(path)).Forget();
+        _watcher.Arrived += path => _session.AddAsync(new HidController(path, log)).Forget();
         _watcher.Removed += path => _session.RemoveAsync(path).Forget();
         _listener.ActionRead += Handle;
 
