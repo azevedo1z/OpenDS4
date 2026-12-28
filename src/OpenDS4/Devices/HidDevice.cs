@@ -22,17 +22,11 @@ internal sealed class HidDevice : IDisposable
 
     public int OutputReportLength => _capabilities.OutputReportLength;
 
-    /// <summary>Returns null when the device is gone or another app has exclusive access to it.</summary>
-    public static HidDevice? TryOpen(string path)
-    {
-        var handle = Kernel32.CreateFile(
-            path, Kernel32.GenericRead | Kernel32.GenericWrite, Kernel32.ShareReadWrite, 0, Kernel32.OpenExisting, Kernel32.Overlapped, 0);
-        if (!handle.IsInvalid && TryReadCapabilities(handle, out var capabilities))
-            return new(handle, capabilities);
+    /// <summary>Opens the device for operations that can time out. Returns null when it is gone or another app has exclusive access.</summary>
+    public static HidDevice? TryOpen(string path) => TryOpen(path, Kernel32.Overlapped);
 
-        handle.Dispose();
-        return null;
-    }
+    /// <summary>Opens the device for one thread that waits for its reports. Returns null in the same cases as <see cref="TryOpen(string)"/>.</summary>
+    public static HidDevice? TryOpenForWaiting(string path) => TryOpen(path, flags: 0);
 
     /// <summary>Recognizes the errors of a device that was turned off, unplugged or does not answer.</summary>
     public static bool IsGone(Exception error) => error is IOException or UnauthorizedAccessException or OperationCanceledException;
@@ -50,9 +44,20 @@ internal sealed class HidDevice : IDisposable
             : null;
     }
 
-    public FileStream OpenStream(FileAccess access) => new(_handle, access, bufferSize: 0, isAsync: true);
+    public FileStream OpenStream(FileAccess access) => new(_handle, access, bufferSize: 0, _handle.IsAsync);
 
     public void Dispose() => _handle.Dispose();
+
+    private static HidDevice? TryOpen(string path, uint flags)
+    {
+        var handle = Kernel32.CreateFile(
+            path, Kernel32.GenericRead | Kernel32.GenericWrite, Kernel32.ShareReadWrite, 0, Kernel32.OpenExisting, flags, 0);
+        if (!handle.IsInvalid && TryReadCapabilities(handle, out var capabilities))
+            return new(handle, capabilities);
+
+        handle.Dispose();
+        return null;
+    }
 
     private static bool TryReadCapabilities(SafeFileHandle handle, out Hid.Capabilities capabilities)
     {

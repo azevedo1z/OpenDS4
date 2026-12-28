@@ -6,7 +6,8 @@ namespace OpenDS4.Devices;
 
 /// <summary>
 /// Listens to the buttons. The controller sends about 235 reports per second, so Windows collects them
-/// and the listener wakes up only a few times per second to read them together.
+/// and the listener wakes up only a few times per second to read them together. It has its own thread, because the
+/// asynchronous version of the same loop used about eight times more CPU.
 /// </summary>
 internal sealed class InputListener(SynchronizationContext context) : IDisposable
 {
@@ -41,7 +42,7 @@ internal sealed class InputListener(SynchronizationContext context) : IDisposabl
         _device = device;
         _listening = new CancellationTokenSource();
         var cancellation = _listening.Token;
-        Task.Run(() => ListenAsync(device, cancellation), CancellationToken.None);
+        new Thread(() => ListenTo(device, cancellation)) { IsBackground = true, Name = "Controller buttons" }.Start();
     }
 
     public void Dispose() => Stop();
@@ -54,17 +55,17 @@ internal sealed class InputListener(SynchronizationContext context) : IDisposabl
         _device = null;
     }
 
-    private async Task ListenAsync(IControllerDevice controller, CancellationToken cancellation)
+    private void ListenTo(IControllerDevice controller, CancellationToken cancellation)
     {
         try
         {
-            using var device = HidDevice.TryOpen(controller.Id);
+            using var device = HidDevice.TryOpenForWaiting(controller.Id);
             if (device is not null)
-                await ReadActionsAsync(device, controller.Connection, cancellation);
+                ReadActions(device, controller.Connection, cancellation);
         }
         catch (Exception error) when (HidDevice.IsGone(error))
         {
-            // The controller left or the app stopped listening. Both end this loop.
+            // The controller left, which ends this loop.
         }
 
         // Lets the next call to Listen try again.
@@ -72,7 +73,7 @@ internal sealed class InputListener(SynchronizationContext context) : IDisposabl
             context.Post(_ => StopListeningTo(controller), null);
     }
 
-    private async Task ReadActionsAsync(HidDevice device, ConnectionType connection, CancellationToken cancellation)
+    private void ReadActions(HidDevice device, ConnectionType connection, CancellationToken cancellation)
     {
         device.KeepReports(ReportsPerRead);
         int reportLength = device.InputReportLength;
@@ -80,10 +81,10 @@ internal sealed class InputListener(SynchronizationContext context) : IDisposabl
         var interpreter = new InputInterpreter();
         long start = Stopwatch.GetTimestamp();
 
-        await using var stream = device.OpenStream(FileAccess.Read);
-        while (true)
+        using var stream = device.OpenStream(FileAccess.Read);
+        while (!cancellation.IsCancellationRequested)
         {
-            int length = await stream.ReadAsync(buffer, cancellation);
+            int length = stream.Read(buffer);
             var now = Stopwatch.GetElapsedTime(start);
             for (int offset = 0; offset + reportLength <= length; offset += reportLength)
             {
@@ -91,7 +92,7 @@ internal sealed class InputListener(SynchronizationContext context) : IDisposabl
                     Publish(interpreter.Read(input.Buttons, now));
             }
 
-            await Task.Delay(_isResponsive ? ResponsiveInterval : IdleInterval, cancellation);
+            Thread.Sleep(_isResponsive ? ResponsiveInterval : IdleInterval);
         }
     }
 
