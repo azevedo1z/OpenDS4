@@ -68,17 +68,21 @@ To start it with Windows, open the settings with the gear button and turn on **S
 
 Opening the window also sends your color and brightness again, in case a game or Steam changed them.
 
+<p align="center">
+  <img src="docs/menu.png" alt="OpenDS4 tray menu: PS4 controller battery level, light color presets, brightness and turn off" width="440"/>
+</p>
+
 ## How light is it?
 
 Measured on a laptop with a Core i5-13420H and Windows 11:
 
 | | |
 | --- | --- |
-| App size | 351 KB |
+| App size | 355 KB |
 | Memory in the tray | 11 to 14 MB, and about 21 MB after using the window (54 MB at the start for the self-contained file) |
 | CPU with no controller connected | None measurable |
-| CPU in 8 hours, listening to the PS button | About 22 seconds (prototype) |
-| CPU in 8 hours, with the PS button setting off | Under 1 second (prototype) |
+| CPU in 8 hours, listening to the PS button | About 18 seconds |
+| CPU in 8 hours, with the PS button setting off | A few seconds |
 | Time to open the window | Under 50 ms |
 
 OpenDS4 does not poll for controllers: Windows tells it when one connects. While it listens to the PS button, it reads the reports in groups about 10 times per second, instead of waking up for each of the 235 reports that the controller sends.
