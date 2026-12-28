@@ -13,11 +13,10 @@ internal sealed class IconButton(string caption, DrawIcon icon, Action activated
 
     protected override void Draw(Graphics graphics)
     {
-        var frame = RectangleF.Inflate(Area, -0.5f, -0.5f);
         if (IsHovered || HasFrame)
-            graphics.FillRounded(IsHovered ? Palette.Hover : Palette.Card, frame, Radius);
+            graphics.FillRounded(IsHovered ? Palette.Hover : Palette.Card, Area, Radius);
         if (HasFrame)
-            graphics.DrawRounded(Palette.Line, frame, Radius);
+            graphics.DrawRounded(Palette.Line, Area, Radius);
         icon(graphics, new(Area.Width / 2, Area.Height / 2), Ink(Palette.Text));
     }
 }

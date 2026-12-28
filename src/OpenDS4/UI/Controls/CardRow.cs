@@ -20,11 +20,11 @@ internal static class CardRow
         // The card is drawn past the row on the sides where it continues, and the row cuts the rest.
         float above = position == CardPosition.First ? 0 : Radius * 2;
         float below = position == CardPosition.Last ? 0 : Radius * 2;
-        var card = new RectangleF(0.5f, 0.5f - above, area.Width - 1, area.Height - 1 + above + below);
+        var card = new RectangleF(0, -above, area.Width, area.Height + above + below);
         graphics.FillRounded(palette.Card, card, Radius);
         graphics.DrawRounded(palette.Line, card, Radius);
         if (position != CardPosition.First)
-            graphics.DrawLines(palette.Line, 1, new(0.5f, 0.5f), new(area.Width - 0.5f, 0.5f));
+            graphics.FillRounded(palette.Line, new(0, 0, area.Width, 1), 0);
         graphics.DrawText(title, 16, (area.Height / 2) + 5, new(13.5f, palette.Text));
     }
 }

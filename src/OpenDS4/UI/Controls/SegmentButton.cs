@@ -24,5 +24,5 @@ internal sealed class SegmentButton(string caption, Action activated) : Checkabl
 
     // The accent color would not show on top of itself.
     protected override void DrawFocus(Graphics graphics, Color color, float stroke) =>
-        graphics.DrawRounded(IsChecked ? Palette.Text : color, RectangleF.Inflate(Area, -stroke / 2, -stroke / 2), Radius, stroke);
+        graphics.DrawRounded(IsChecked ? Palette.Text : color, Area, Radius, stroke);
 }

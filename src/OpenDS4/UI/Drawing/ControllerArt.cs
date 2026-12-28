@@ -5,7 +5,8 @@ namespace OpenDS4.UI.Drawing;
 /// <summary>The controller drawing: a full one for the window and a silhouette for small places.</summary>
 internal static class ControllerArt
 {
-    private const int GlowLayers = 20;
+    private const int GlowLayers = 24;
+    private const float StrongestGlowLayer = 15;
 
     // The outline is centered on (0, 0) and about 426 units wide.
     private static readonly PointF[] Outline =
@@ -59,13 +60,13 @@ internal static class ControllerArt
         return state;
     }
 
-    // GDI+ has no blur, so the glow is a stack of nearly transparent shapes.
+    // GDI+ has no blur, so the glow is a stack of nearly transparent shapes. The sine makes both ends of the fade soft.
     private static void DrawGlow(Graphics graphics, Color light)
     {
-        var layer = Color.FromArgb(11, light);
         for (int i = 0; i < GlowLayers; i++)
         {
             float spread = i * 1.3f;
+            var layer = Color.FromArgb((int)(StrongestGlowLayer * MathF.Sin(MathF.PI * i / GlowLayers)), light);
             graphics.FillRounded(layer, new(-68 - spread, -94 - spread, 136 + (spread * 2), 8 + (spread * 2)), 4 + spread);
         }
     }

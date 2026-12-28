@@ -1,5 +1,4 @@
 using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 
 namespace OpenDS4.UI.Drawing;
 
@@ -12,20 +11,21 @@ internal static class Shapes
     {
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
         graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
     }
 
     public static void FillRounded(this Graphics graphics, Color color, RectangleF area, float radius)
     {
-        using var path = RoundedRectangle(area, radius);
+        using var path = RoundedRectangle(graphics.AlignToPixels(area), radius);
         using var brush = new SolidBrush(color);
         graphics.FillPath(brush, path);
     }
 
+    /// <summary>Draws a border just inside the area.</summary>
     public static void DrawRounded(this Graphics graphics, Color color, RectangleF area, float radius, float stroke = 1)
     {
-        using var path = RoundedRectangle(area, radius);
-        using var pen = new Pen(color, stroke);
+        float width = graphics.AlignToPixels(stroke);
+        using var path = RoundedRectangle(RectangleF.Inflate(graphics.AlignToPixels(area), -width / 2, -width / 2), radius - (width / 2));
+        using var pen = new Pen(color, width);
         graphics.DrawPath(pen, path);
     }
 
@@ -97,7 +97,7 @@ internal static class Shapes
     }
 
     public static void DrawMinimize(this Graphics graphics, PointF center, Color color) =>
-        graphics.DrawLines(color, 1.2f, new(center.X - 5, center.Y), new(center.X + 5, center.Y));
+        graphics.FillRounded(color, new(center.X - 5, center.Y, 10, 1), 0);
 
     public static void DrawCross(this Graphics graphics, PointF center, Color color)
     {
