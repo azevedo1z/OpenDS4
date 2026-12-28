@@ -25,6 +25,8 @@ public class SpatialNavigationTests
     [InlineData(2, NavigationAction.Up, 4)]
     [InlineData(4, NavigationAction.Down, 2)]
     [InlineData(3, NavigationAction.Down, SpatialNavigation.NotFound)]
+    [InlineData(2, NavigationAction.Right, SpatialNavigation.NotFound)]
+    [InlineData(0, NavigationAction.Left, SpatialNavigation.NotFound)]
     public void Moves_to_the_control_in_that_direction(int from, NavigationAction direction, int expected) =>
         Assert.Equal(expected, SpatialNavigation.FindNext(Layout[from], Layout, direction));
 

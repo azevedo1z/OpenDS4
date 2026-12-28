@@ -31,6 +31,18 @@ public class MainWindowTests
     });
 
     [Fact]
+    public void Walks_through_every_preset_in_both_directions() => WindowTest.Run(test =>
+    {
+        string[] presets = ["Cyan", "Blue", "Purple", "Pink", "Red", "Orange", "Green", "White"];
+        Navigate(test, NavigationAction.Select, NavigationAction.Up, NavigationAction.Up);
+        while (test.FocusedControl != presets[0])
+            test.Window.Navigate(NavigationAction.Left);
+
+        Assert.Equal(presets[1..], presets[1..].Select(_ => FocusAfter(test, NavigationAction.Right)));
+        Assert.Equal(presets[..^1].Reverse(), presets[..^1].Select(_ => FocusAfter(test, NavigationAction.Left)));
+    });
+
+    [Fact]
     public void Changes_the_brightness_in_steps() => WindowTest.Run(test =>
     {
         Navigate(test, NavigationAction.Right, NavigationAction.Right, NavigationAction.Select, NavigationAction.Up);
@@ -100,6 +112,12 @@ public class MainWindowTests
     });
 
     private static void Navigate(WindowTest test, params NavigationAction[] actions) => Array.ForEach(actions, test.Window.Navigate);
+
+    private static string? FocusAfter(WindowTest test, NavigationAction action)
+    {
+        test.Window.Navigate(action);
+        return test.FocusedControl;
+    }
 
     private static IEnumerable<SwatchButton> CheckedSwatches(WindowTest test) =>
         test.Find("Cyan")!.Parent!.Controls.OfType<SwatchButton>().Where(swatch => swatch.IsChecked);
