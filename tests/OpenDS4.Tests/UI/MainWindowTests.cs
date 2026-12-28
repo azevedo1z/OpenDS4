@@ -96,9 +96,20 @@ public class MainWindowTests
     });
 
     [Fact]
-    public void Cannot_turn_off_a_controller_on_the_cable() => WindowTest.Run(
+    public void Explains_why_a_controller_on_the_cable_cannot_turn_off() => WindowTest.Run(
         new FakeController(connection: ConnectionType.Usb) { Battery = new(55, ChargeState.Charging) },
-        test => Assert.False(test.Find("Turn off")!.Enabled));
+        test =>
+        {
+            var turnOff = (DrawnButton)test.Find("Turn off")!;
+            bool wasRefused = false;
+            turnOff.Refused += () => wasRefused = true;
+
+            turnOff.Activate();
+
+            Assert.True(wasRefused);
+            Assert.False(test.Controller.WasTurnedOff);
+            Assert.Equal("The USB cable keeps the controller on. Unplug it first.", turnOff.BlockedReason);
+        });
 
     [Fact]
     public void Disables_the_controls_when_the_controller_leaves() => WindowTest.Run(test =>

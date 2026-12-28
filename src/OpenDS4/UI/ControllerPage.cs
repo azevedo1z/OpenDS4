@@ -26,6 +26,7 @@ internal sealed class ControllerPage : WindowPage
     private readonly SwatchButton[] _swatches;
     private readonly HueSlider _hue;
     private readonly BrightnessSlider _brightness;
+    private readonly HintTip _hint = new();
     private Drawer _openDrawer = Drawer.None;
 
     public ControllerPage(AppSession session)
@@ -45,6 +46,7 @@ internal sealed class ControllerPage : WindowPage
             DesignBounds = new(62, DrawerTop + 7, 360, 26)
         };
         Controls.AddRange([.. _swatches, _hue, _brightness, _colorButton, _brightnessButton, _turnOffButton]);
+        _turnOffButton.Refused += () => _hint.ShowNow(_turnOffButton);
         ArrangeDrawer();
     }
 
@@ -69,7 +71,8 @@ internal sealed class ControllerPage : WindowPage
         bool isConnected = _session.Controller is not null;
         _colorButton.Enabled = isConnected;
         _brightnessButton.Enabled = isConnected;
-        _turnOffButton.Enabled = _session.Controller is { CanTurnOff: true };
+        _turnOffButton.Enabled = isConnected;
+        ShowWhyItCannotTurnOff(_session.Controller is { CanTurnOff: false } ? Strings.CableKeepsControllerOn : null);
         if (!isConnected)
             Open(Drawer.None);
         Invalidate(invalidateChildren: true);
@@ -91,12 +94,28 @@ internal sealed class ControllerPage : WindowPage
             Open(Drawer.Color);
     }
 
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _hint.Dispose();
+        base.Dispose(disposing);
+    }
+
     protected override void Draw(Graphics graphics)
     {
         graphics.DrawController(new(Middle, 106), 0.8f, Palette, ShownLight());
         DrawHeadline(graphics);
         graphics.DrawText(
             ControllerText.Detail(_session.Controller), Middle, 270, new(12.5f, Palette.MutedText) { Align = TextAlign.Center });
+    }
+
+    private void ShowWhyItCannotTurnOff(string? reason)
+    {
+        if (_turnOffButton.BlockedReason == reason)
+            return;
+
+        _turnOffButton.BlockedReason = reason;
+        _hint.SetToolTip(_turnOffButton, reason);
     }
 
     private SwatchButton CreateSwatch(LightPreset preset, int index)

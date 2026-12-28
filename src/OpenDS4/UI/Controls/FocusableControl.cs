@@ -22,6 +22,9 @@ internal abstract class FocusableControl : DrawnControl
 
     protected bool IsHovered { get; private set; }
 
+    /// <summary>False when the control does nothing right now, so it looks weaker.</summary>
+    protected virtual bool IsUsable => Enabled;
+
     protected override void Render(Graphics graphics)
     {
         base.Render(graphics);
@@ -32,8 +35,8 @@ internal abstract class FocusableControl : DrawnControl
     protected virtual void DrawFocus(Graphics graphics, Color color, float stroke) =>
         graphics.DrawRounded(color, RectangleF.Inflate(Area, -stroke, -stroke), 6, stroke);
 
-    /// <summary>The color to draw with, which is weaker while the control is disabled.</summary>
-    protected Color Ink(Color color) => Enabled ? color : Palette.Fade(color);
+    /// <summary>The color to draw with, which is weaker while the control is not usable.</summary>
+    protected Color Ink(Color color) => IsUsable ? color : Palette.Fade(color);
 
     protected override void OnMouseDown(MouseEventArgs e)
     {

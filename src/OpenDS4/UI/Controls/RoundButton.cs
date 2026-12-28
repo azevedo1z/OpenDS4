@@ -16,7 +16,7 @@ internal sealed class RoundButton(string caption, DrawIcon icon, Action activate
 
     protected override void Draw(Graphics graphics)
     {
-        graphics.FillCircle(Ink(IsHovered || IsChecked ? Palette.Hover : Palette.Card), Center, Radius);
+        graphics.FillCircle(Ink((IsHovered && IsUsable) || IsChecked ? Palette.Hover : Palette.Card), Center, Radius);
         graphics.DrawCircle(Ink(IsChecked ? Palette.Text : Palette.Line), Center, Radius, IsChecked ? 2 : 1);
         icon(graphics, Center, Ink(Palette.Text));
 
