@@ -78,7 +78,7 @@ Measured on a laptop with a Core i5-13420H and Windows 11:
 
 | | |
 | --- | --- |
-| App size | 355 KB |
+| App size | 357 KB |
 | Memory in the tray | 11 to 14 MB, and about 21 MB after using the window (54 MB at the start for the self-contained file) |
 | CPU with no controller connected | None measurable |
 | CPU in 8 hours, listening to the PS button | About 18 seconds |
