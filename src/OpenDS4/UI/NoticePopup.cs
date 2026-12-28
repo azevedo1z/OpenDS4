@@ -8,6 +8,7 @@ namespace OpenDS4.UI;
 /// <summary>A short message over other windows, including borderless games. It never takes the focus or a click.</summary>
 internal sealed class NoticePopup : Form
 {
+    private const int AlwaysOnTop = 0x00000008;
     private const int TransparentToMouse = 0x00000020;
     private const int ToolWindow = 0x00000080;
     private const int NeverActive = 0x08000000;
@@ -27,7 +28,6 @@ internal sealed class NoticePopup : Form
         StartPosition = FormStartPosition.Manual;
         AutoScaleMode = AutoScaleMode.None;
         ShowInTaskbar = false;
-        TopMost = true;
         DoubleBuffered = true;
 
         // Windows passes clicks through only for layered windows, and an opacity under 1 makes a layered one.
@@ -41,8 +41,9 @@ internal sealed class NoticePopup : Form
     {
         get
         {
+            // Not with the TopMost property: with it, Windows Forms moves the focus from the window of the app to the message.
             var parameters = base.CreateParams;
-            parameters.ExStyle |= TransparentToMouse | ToolWindow | NeverActive;
+            parameters.ExStyle |= AlwaysOnTop | TransparentToMouse | ToolWindow | NeverActive;
             return parameters;
         }
     }
