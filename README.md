@@ -77,8 +77,8 @@ Measured on a laptop with a Core i5-13420H and Windows 11:
 | App size | 351 KB |
 | Memory in the tray | 11 to 14 MB (54 MB for the self-contained file) |
 | CPU with no controller connected | None measurable |
-| CPU in 8 hours, listening to the PS button | About 22 seconds |
-| CPU in 8 hours, with the PS button setting off | Under 1 second |
+| CPU in 8 hours, listening to the PS button | About 22 seconds (prototype) |
+| CPU in 8 hours, with the PS button setting off | Under 1 second (prototype) |
 | Time to open the window | Under 50 ms |
 
 OpenDS4 does not poll for controllers: Windows tells it when one connects. While it listens to the PS button, it reads the reports in groups about 10 times per second, instead of waking up for each of the 235 reports that the controller sends.
@@ -132,7 +132,7 @@ Yes. The app is not signed with a paid certificate, so SmartScreen may warn abou
 
 | Controller | Bluetooth | USB |
 | --- | --- | --- |
-| DualShock 4, first version (CUH-ZCT1) | Tested | Supported, not tested yet |
+| DualShock 4, first version (CUH-ZCT1) | Supported, in testing | Supported, not tested yet |
 | DualShock 4, second version (CUH-ZCT2) | Supported, not tested yet | Supported, not tested yet |
 | DualSense (PS5) | Not supported | Not supported |
 
