@@ -3,7 +3,10 @@ using OpenDS4.Core.Lighting;
 
 namespace OpenDS4.Core.Controllers;
 
-/// <summary>Builds the output report that sets the light. It leaves the vibration motors alone.</summary>
+/// <summary>
+/// Builds the output report that sets the light. It leaves the vibration motors alone.
+/// The layout and its sources are in docs/protocol.md.
+/// </summary>
 public static class LightReport
 {
     private const int UsbLength = 32;

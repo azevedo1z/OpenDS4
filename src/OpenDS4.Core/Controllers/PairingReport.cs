@@ -2,7 +2,10 @@ using System.Buffers.Binary;
 
 namespace OpenDS4.Core.Controllers;
 
-/// <summary>The feature report that gives the Bluetooth address of a controller on the cable.</summary>
+/// <summary>
+/// The feature report that gives the Bluetooth address of a controller on the cable.
+/// The layout and its sources are in docs/protocol.md.
+/// </summary>
 public static class PairingReport
 {
     public const byte Id = 0x12;

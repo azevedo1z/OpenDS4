@@ -13,7 +13,7 @@ public enum ControllerButtons
     Home = 64
 }
 
-/// <summary>The parts of an input report that OpenDS4 uses.</summary>
+/// <summary>The parts of an input report that OpenDS4 uses. The layout and its sources are in docs/protocol.md.</summary>
 public readonly record struct ControllerInput(ControllerButtons Buttons, BatteryStatus Battery)
 {
     public const byte UsbReportId = 0x01;
