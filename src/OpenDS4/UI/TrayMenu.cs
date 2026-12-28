@@ -8,9 +8,9 @@ namespace OpenDS4.UI;
 /// <summary>The right-click menu: the battery, quick light choices, turn off and exit.</summary>
 internal sealed class TrayMenu : DrawnMenu
 {
-    private static readonly Size ItemSize = new(250, 36);
-    private static readonly Size ColorItemSize = new(190, 32);
-    private static readonly Size BrightnessItemSize = new(120, 32);
+    private static readonly Size ItemSize = new(214, 30);
+    private static readonly Size ColorItemSize = new(166, 27);
+    private static readonly Size BrightnessItemSize = new(104, 27);
     private static readonly int[] BrightnessSteps = [100, 75, 50, 25, 10];
 
     private readonly AppSession _session;

@@ -5,7 +5,7 @@ namespace OpenDS4.UI;
 /// <summary>A menu, or a menu inside it, as wide as its items ask for.</summary>
 internal class DrawnMenu : ContextMenuStrip
 {
-    private const int EdgePadding = 6;
+    private const int EdgePadding = 5;
 
     public DrawnMenu()
     {

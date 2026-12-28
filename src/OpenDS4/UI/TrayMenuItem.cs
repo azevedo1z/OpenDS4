@@ -7,13 +7,13 @@ namespace OpenDS4.UI;
 internal sealed class TrayMenuItem(string text, Size designSize, DrawIcon? icon, Action? chosen = null)
     : ToolStripMenuItem(text, null, (_, _) => chosen?.Invoke())
 {
-    private const float IconCenter = 24;
-    private const float TextStart = 44;
-    private const float TextStartWithoutIcon = 20;
-    private const float RightMargin = 16;
-    private const float ArrowSpace = 14;
-    private const float DetailIconSpace = 24;
-    private const float FontSize = 13.5f;
+    private const float IconCenter = 21;
+    private const float TextStart = 38;
+    private const float TextStartWithoutIcon = 17;
+    private const float RightMargin = 14;
+    private const float ArrowSpace = 12;
+    private const float DetailIconSpace = 22;
+    private const float FontSize = 12;
 
     /// <summary>Short text at the right end, such as the current value.</summary>
     public string Detail
@@ -60,7 +60,7 @@ internal sealed class TrayMenuItem(string text, Size designSize, DrawIcon? icon,
         graphics.Restore(state);
     }
 
-    private static float BaselineOf(RectangleF area) => (area.Height / 2) + 5;
+    private static float BaselineOf(RectangleF area) => (area.Height / 2) + 4;
 
     private void DrawTitle(Graphics graphics, RectangleF area, Color ink)
     {
@@ -82,7 +82,7 @@ internal sealed class TrayMenuItem(string text, Size designSize, DrawIcon? icon,
             right -= ArrowSpace;
         }
 
-        var style = new TextStyle(FontSize - 1, mutedInk) { Align = Drawing.TextAlign.Right };
+        var style = new TextStyle(FontSize, mutedInk) { Align = Drawing.TextAlign.Right };
         graphics.DrawText(Detail, right, BaselineOf(area), style);
         DetailIcon?.Invoke(graphics, new(right - graphics.MeasureText(Detail, style) - DetailIconSpace, middle), mutedInk);
     }

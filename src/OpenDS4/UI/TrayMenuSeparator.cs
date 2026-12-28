@@ -4,7 +4,7 @@ namespace OpenDS4.UI;
 
 internal sealed class TrayMenuSeparator : ToolStripSeparator
 {
-    private const int DesignHeight = 11;
+    private const int DesignHeight = 9;
 
     protected override Padding DefaultMargin => Padding.Empty;
 
