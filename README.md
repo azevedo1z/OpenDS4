@@ -69,7 +69,7 @@ To start it with Windows, open the settings with the gear button and turn on **S
 Opening the window also sends your color and brightness again, in case a game or Steam changed them.
 
 <p align="center">
-  <img src="docs/menu.png" alt="OpenDS4 tray menu: PS4 controller battery level, light color presets, brightness and turn off" width="440"/>
+  <img src="docs/menu.png" alt="OpenDS4 tray menu: PS4 controller battery level, light color presets, brightness and turn off" width="380"/>
 </p>
 
 ## How light is it?
@@ -120,9 +120,13 @@ Only for the light bar, the battery and turning the controller off. It does **no
 
 Steam can change the light bar too, and the last one to write wins. Open the OpenDS4 window to bring your color back.
 
-### Why does the battery move in steps of 10%?
+### Why does the battery move in big steps?
 
-The controller only reports about ten levels. OpenDS4 shows the middle of each one, as the Linux driver does, instead of inventing a more precise number.
+The controller only reports about ten levels, and OpenDS4 does not invent a more precise number. A controller that was just fully charged reports level 8 without the cable, so OpenDS4 counts 8 as 100%, as DS4Windows does.
+
+### What happens when I plug in the cable during Bluetooth use?
+
+OpenDS4 moves to the cable and sends your color again, because the controller turns its light off when it gets a cable. When you unplug it, OpenDS4 goes back to Bluetooth.
 
 ### A game stopped seeing the controller. Why?
 
