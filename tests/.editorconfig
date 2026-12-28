@@ -1,0 +1,6 @@
+[*.cs]
+# Test names read as sentences: Method_does_something.
+dotnet_diagnostic.CA1707.severity = none
+
+# A test reads better with its data next to the assertion, and one allocation does not matter there.
+dotnet_diagnostic.CA1861.severity = none

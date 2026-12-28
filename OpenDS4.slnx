@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenDS4.Core/OpenDS4.Core.csproj" />
+    <Project Path="src/OpenDS4/OpenDS4.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenDS4.Tests/OpenDS4.Tests.csproj" />
+  </Folder>
+</Solution>
