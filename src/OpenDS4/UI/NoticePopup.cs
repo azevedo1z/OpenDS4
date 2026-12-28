@@ -54,7 +54,8 @@ internal sealed class NoticePopup : Form
         base.OnLoad(e);
         var screen = Screen.PrimaryScreen!.WorkingArea;
         int margin = (int)(ScreenMargin * DesignScale);
-        Bounds = new(screen.Left + margin, screen.Top + margin, (int)(DesignSize.Width * DesignScale), (int)(DesignSize.Height * DesignScale));
+        var size = Size.Round((SizeF)DesignSize * DesignScale);
+        Bounds = new(new(screen.Right - margin - size.Width, screen.Bottom - margin - size.Height), size);
         Desktop.RoundCorners(this);
         _timer.Start();
     }
