@@ -122,7 +122,7 @@ Steam can change the light bar too, and the last one to write wins. Open the Ope
 
 ### Why does the battery move in big steps?
 
-The controller only reports about ten levels, and OpenDS4 does not invent a more precise number. A controller that was just fully charged reports level 8 without the cable, so OpenDS4 counts 8 as 100%, as DS4Windows does.
+The controller only reports about ten levels, and OpenDS4 does not invent a more precise number. The tested controller reports level 9 without the cable when it is fully charged, so OpenDS4 counts 9 as 100%.
 
 ### What happens when I plug in the cable during Bluetooth use?
 

@@ -12,7 +12,7 @@ public readonly record struct BatteryStatus(int Percent, ChargeState Charge)
 {
     private const int LevelMask = 0x0F;
     private const int CableFlag = 0x10;
-    private const int HighestLevelOnBattery = 8;
+    private const int HighestLevelOnBattery = 9;
     private const int HighestLevelCharging = 10;
     private const int FullOnCable = 11;
 
@@ -22,7 +22,7 @@ public readonly record struct BatteryStatus(int Percent, ChargeState Charge)
     public bool IsCableConnected => Charge != ChargeState.OnBattery;
 
     /// <summary>
-    /// On battery, a controller that was just fully charged reports level 8, so 8 is 100%, as in DS4Windows.
+    /// On battery, the tested controller reports level 9 when it is fully charged, so 9 is 100%.
     /// On the cable, each level is a 10% band shown by its middle, as in the Linux driver written by Sony
     /// (hid-playstation.c), and levels above 11 are charging errors.
     /// </summary>
