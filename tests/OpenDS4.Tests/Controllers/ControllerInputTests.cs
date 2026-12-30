@@ -12,7 +12,7 @@ public class ControllerInputTests
 
         Assert.True(ControllerInput.TryParse(report, ConnectionType.Bluetooth, out var input));
         Assert.Equal(ControllerButtons.None, input.Buttons);
-        Assert.Equal(new BatteryStatus(100, ChargeState.OnBattery), input.Battery);
+        Assert.Equal(new BatteryStatus(88, ChargeState.OnBattery), input.Battery);
     }
 
     [Theory]

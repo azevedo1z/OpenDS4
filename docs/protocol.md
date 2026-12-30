@@ -45,9 +45,9 @@ Code: [`BatteryStatus.cs`](../src/OpenDS4.Core/Controllers/BatteryStatus.cs)
 | Yes | 10 | 100%, still charging | Linux, same lines |
 | Yes | 11 | 100%, full | Linux, same lines |
 | Yes | 12 to 15 | Charging error | Linux, same lines |
-| No | 0 to 8 | Level divided by 8, from 5% to 100% | [DS4Windows, line 212](https://github.com/hbashton/DS4Windows/blob/35863275d84856f10a6b9a7fb8e400891724f264/DS4Windows/DS4Library/DS4Device.cs#L212), measured |
+| No | 0 to 9 | Level divided by 9, from 5% to 100% | Measured |
 
-Without the cable, the sources disagree: Linux counts up to level 10 and DS4Windows up to 8. The tested controller reports 11 when it is full on the cable, and 8 right after that without the cable, so OpenDS4 uses 8. The same controller also reported 9 on the cable and 7 without it, so the percentage can change when the cable is plugged in.
+Without the cable, the sources disagree: Linux counts up to level 10 and DS4Windows up to 8 ([line 212](https://github.com/hbashton/DS4Windows/blob/35863275d84856f10a6b9a7fb8e400891724f264/DS4Windows/DS4Library/DS4Device.cs#L212)). The tested controller reported 11 on the cable after its orange charging light went off, and 9 less than two minutes later without the cable, so OpenDS4 uses 9. A higher level would also show 100%, and a controller that stops at 8 would show 88% when it is full. The same controller also reported 9 on the cable and 7 without it, so the percentage can change when the cable is plugged in.
 
 ## Output: the light
 
